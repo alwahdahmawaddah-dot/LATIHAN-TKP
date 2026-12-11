@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tryout TIU - Kecukupan Data</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        max-width: 820px;
+        margin: 24px auto;
+        padding: 16px;
+        background: #f1f5f9;
+        color: #0f172a;
+        line-height: 1.5;
+      }
+      .card {
+        background: #ffffff;
+        padding: 28px;
+        border-radius: 12px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      }
+      h2 {
+        margin-top: 0;
+        color: #1e3a8a;
+      }
+      .aturan {
+        background: #f8fafc;
+        border-left: 4px solid #2563eb;
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+      }
+      .aturan ul {
+        margin: 6px 0 0;
+        padding-left: 20px;
+      }
+      label.field-label {
+        display: block;
+        font-weight: 600;
+        margin-top: 12px;
+        margin-bottom: 6px;
+      }
+      input[type="text"] {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 15px;
+      }
+      .btn {
+        margin-top: 18px;
+        background: #2563eb;
+        color: #ffffff;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background: #1d4ed8;
+      }
+      .btn:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+      }
+      #area-ujian,
+      #hasil {
+        display: none;
+      }
+      .sticky-bar {
+        position: sticky;
+        top: 10px;
+        z-index: 50;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        background: #1e3a8a;
+        color: #ffffff;
+        padding: 12px 18px;
+        border-radius: 10px;
+        margin-bottom: 22px;
+        box-shadow: 0 4px 10px rgba(30, 58, 138, 0.25);
+      }
+      .timer {
+        background: #dc2626;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        white-space: nowrap;
+      }
+      .soal-item {
+        padding-bottom: 18px;
+        margin-bottom: 18px;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .teks-soal {
+        white-space: pre-line;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .opsi {
+        display: block;
+        padding: 8px 10px;
+        margin: 6px 0;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .opsi:hover {
+        background: #f1f5f9;
+      }
+      .hasil-box {
+        padding: 22px;
+        border-radius: 10px;
+        margin-top: 12px;
+      }
+      .lulus {
+        background: #dcfce7;
+        border: 1px solid #22c55e;
+        color: #14532d;
+      }
+      .belum-lulus {
+        background: #fee2e2;
+        border: 1px solid #ef4444;
+        color: #7f1d1d;
+      }
+      .status-kirim {
+        margin-top: 12px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <!-- 1. FORM AWAL -->
+      <div id="area-mulai">
+        <h2>Simulasi CAT TIU - Kecukupan Data</h2>
+        <div class="aturan">
+          <strong>Ketentuan Penilaian &amp; Waktu:</strong>
+          <ul>
+            <li>Jumlah soal: <strong>17 butir</strong></li>
+            <li>Jawaban Benar: <strong>+5 poin</strong></li>
+            <li>Jawaban Salah / Kosong: <strong>0 poin</strong></li>
+            <li>Ambang Batas (Passing Grade) TIU: <strong>80 poin</strong></li>
+            <li>Jawaban otomatis terkirim jika waktu hitung mundur habis.</li>
+          </ul>
+        </div>
+
+        <label class="field-label" for="nama">Nama Lengkap</label>
+        <input type="text" id="nama" placeholder="Masukkan nama lengkap" />
+
+        <label class="field-label" for="kelas">Kelas / Instansi Target</label>
+        <input
+          type="text"
+          id="kelas"
+          placeholder="Contoh: Kelas TIU - Kedinasan"
+        />
+
+        <button type="button" class="btn" onclick="mulaiUjian()">
+          Mulai Mengerjakan
+        </button>
+      </div>
+
+      <!-- 2. HALAMAN SOAL -->
+      <div id="area-ujian">
+        <div class="sticky-bar">
+          <div>
+            <div id="info-peserta" style="font-weight: 700"></div>
+            <div id="info-kelas" style="font-size: 13px; opacity: 0.9"></div>
+          </div>
+          <div class="timer" id="timer">00:00</div>
+        </div>
+
+        <div id="wadah-soal"></div>
+
+        <button
+          type="button"
+          class="btn"
+          id="btn-selesai"
+          onclick="konfirmasiSelesai()"
+        >
+          Selesai &amp; Kirim Jawaban
+        </button>
+      </div>
+
+      <!-- 3. HASIL -->
+      <div id="hasil"></div>
+    </div>
+
+    <script>
+      // =====================================================
+      // KONFIGURASI UTAMA
+      // =====================================================
+      const DURASI_MENIT = 17;
+      const AMBANG_BATAS_TIU = 80;
+      const SCRIPT_URL =
+        "https://script.google.com/macros/s/AKfycbx1wHppC8Q8Ekjjr5jn2Li_LXFz0xYPe6yjc2rf2VCEUsWwo23uz-aIWKvlQvHtLwIxXQ/exec";
+
+      const opsiKecukupanData = [
+        "Pernyataan (1) saja cukup untuk menjawab pertanyaan, tetapi pernyataan (2) saja tidak cukup.",
+        "Pernyataan (2) saja cukup untuk menjawab pertanyaan, tetapi pernyataan (1) saja tidak cukup.",
+        "Kedua pernyataan bersama-sama cukup untuk menjawab pertanyaan, tetapi pernyataan (1) saja atau pernyataan (2) saja tidak cukup.",
+        "Setiap pernyataan sendiri-sendiri (baik pernyataan 1 maupun pernyataan 2 saja) cukup untuk menjawab pertanyaan.",
+        "Pernyataan (1) dan pernyataan (2) bersama-sama tidak cukup untuk menjawab pertanyaan, dan diperlukan informasi tambahan.",
+      ];
+
+      // kunci: 0 = A, 1 = B, 2 = C, 3 = D, 4 = E
+      const bankSoal = [
+        {
+          pertanyaan: "1. Berapakah nilai dari x?\n(1) 2x + 4 = 12\n(2) x > 0",
+          pilihan: opsiKecukupanData,
+          kunci: 0,
+        },
+        {
+          pertanyaan:
+            "2. Apakah bilangan bulat n merupakan bilangan genap?\n(1) n + 1 adalah bilangan ganjil.\n(2) 3n adalah bilangan genap.",
+          pilihan: opsiKecukupanData,
+          kunci: 3,
+        },
+        {
+          pertanyaan:
+            "3. Berapakah luas persegi panjang ABCD?\n(1) Keliling persegi panjang ABCD adalah 24 cm.\n(2) Panjang sisi AB adalah 8 cm.",
+          pilihan: opsiKecukupanData,
+          kunci: 2,
+        },
+        {
+          pertanyaan:
+            "4. Berapakah rata-rata dari tiga bilangan a, b, dan c?\n(1) a + b + c = 45\n(2) b = 15",
+          pilihan: opsiKecukupanData,
+          kunci: 0,
+        },
+        {
+          pertanyaan:
+            "5. Berapakah harga sebuah buku tulis?\n(1) Harga 3 buku tulis dan 2 pensil adalah Rp 19.000,00.\n(2) Harga sebuah pensil adalah setengah dari harga sebuah buku tulis.",
+          pilihan: opsiKecukupanData,
+          kunci: 2,
+        },
+        {
+          pertanyaan:
+            "6. Berapakah besar sudut A pada segitiga ABC?\n(1) Segitiga ABC adalah segitiga sama kaki dengan AB = AC.\n(2) Besar sudut B adalah 50°.",
+          pilihan: opsiKecukupanData,
+          kunci: 2,
+        },
+        {
+          pertanyaan: "7. Apakah x > y?\n(1) x - y = 5\n(2) x² > y²",
+          pilihan: opsiKecukupanData,
+          kunci: 0,
+        },
+        {
+          pertanyaan:
+            "8. Berapakah luas sebuah lingkaran?\n(1) Panjang diameter lingkaran tersebut adalah 14 cm.\n(2) Keliling lingkaran tersebut adalah 14π cm.",
+          pilihan: opsiKecukupanData,
+          kunci: 3,
+        },
+        {
+          pertanyaan:
+            "9. Berapakah nilai dari bilangan bulat x?\n(1) x² = 16\n(2) x < 0",
+          pilihan: opsiKecukupanData,
+          kunci: 2,
+        },
+        {
+          pertanyaan:
+            "10. Apakah bilangan bulat positif k habis dibagi 6?\n(1) k habis dibagi 2.\n(2) k habis dibagi 3.",
+          pilihan: opsiKecukupanData,
+          kunci: 2,
+        },
+        {
+          pertanyaan:
+            "11. Berapakah nilai dari x² - y²?\n(1) x + y = 8\n(2) x - y = 3",
+          pilihan: opsiKecukupanData,
+          kunci: 2,
+        },
+        {
+          pertanyaan:
+            "12. Apakah garis l yang memiliki persamaan y = mx + c memotong sumbu-x di titik dengan absis positif?\n(1) m > 0\n(2) c < 0",
+          pilihan: opsiKecukupanData,
+          kunci: 2,
+        },
+        {
+          pertanyaan:
+            "13. Jika x adalah bilangan real, apakah x > 1?\n(1) x² > 1\n(2) x > 0",
+          pilihan: opsiKecukupanData,
+          kunci: 2,
+        },
+        {
+          pertanyaan:
+            "14. Sebuah kotak berisi sejumlah bola merah dan bola biru. Jika diambil satu bola secara acak, berapakah peluang terambilnya bola merah?\n(1) Perbandingan banyaknya bola merah dan bola biru adalah 3 : 5.\n(2) Terdapat 15 bola biru di dalam kotak tersebut.",
+          pilihan: opsiKecukupanData,
+          kunci: 0,
+        },
+        {
+          pertanyaan:
+            "15. Berapakah suku ke-5 dari suatu barisan aritmetika?\n(1) Suku ke-3 barisan tersebut adalah 14.\n(2) Jumlah 9 suku pertama barisan tersebut adalah 126.",
+          pilihan: opsiKecukupanData,
+          kunci: 1,
+        },
+        {
+          pertanyaan:
+            "16. Berapakah panjang sisi miring sebuah segitiga siku-siku?\n(1) Luas segitiga siku-siku tersebut adalah 24 cm².\n(2) Jumlah panjang kedua sisi penyikunya adalah 14 cm.",
+          pilihan: opsiKecukupanData,
+          kunci: 2,
+        },
+        {
+          pertanyaan:
+            "17. Jika x dan y adalah bilangan real tidak nol, berapakah nilai dari (x + y)/(x - y)?\n(1) xy = 4\n(2) x + y = 15",
+          pilihan: opsiKecukupanData,
+          kunci: 4,
+        },
+      ];
+
+      // =====================================================
+      // LOGIKA RENDER SOAL, TIMER & PENGIRIMAN NILAI
+      // =====================================================
+      let sisaDetik = DURASI_MENIT * 60;
+      let timerId = null;
+      let sudahKirim = false;
+
+      function renderSoal() {
+        const wadah = document.getElementById("wadah-soal");
+        wadah.innerHTML = "";
+
+        bankSoal.forEach((item, idxSoal) => {
+          const blok = document.createElement("div");
+          blok.className = "soal-item";
+
+          const judul = document.createElement("div");
+          judul.className = "teks-soal";
+          judul.textContent = item.pertanyaan;
+          blok.appendChild(judul);
+
+          item.pilihan.forEach((teksOpsi, idxOpsi) => {
+            const huruf = String.fromCharCode(65 + idxOpsi);
+            const lbl = document.createElement("label");
+            lbl.className = "opsi";
+
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = `soal_${idxSoal}`;
+            radio.value = String(idxOpsi);
+
+            lbl.appendChild(radio);
+            lbl.appendChild(document.createTextNode(` ${huruf}. ${teksOpsi}`));
+            blok.appendChild(lbl);
+          });
+
+          wadah.appendChild(blok);
+        });
+      }
+
+      function mulaiUjian() {
+        const nama = document.getElementById("nama").value.trim();
+        const kelas = document.getElementById("kelas").value.trim();
+
+        if (!nama || !kelas) {
+          alert(
+            "Silakan isi Nama Lengkap serta Kelas / Instansi Target terlebih dahulu.",
+          );
+          return;
+        }
+
+        document.getElementById("info-peserta").textContent = nama;
+        document.getElementById("info-kelas").textContent = kelas;
+        document.getElementById("area-mulai").style.display = "none";
+        document.getElementById("area-ujian").style.display = "block";
+
+        mulaiTimer();
+      }
+
+      function mulaiTimer() {
+        tampilkanWaktu();
+        timerId = setInterval(() => {
+          sisaDetik -= 1;
+          tampilkanWaktu();
+
+          if (sisaDetik <= 0) {
+            clearInterval(timerId);
+            alert("Waktu pengerjaan habis. Jawaban akan dikirim otomatis.");
+            kirimHasil(namaPeserta(), kelasPeserta());
+          }
+        }, 1000);
+      }
+
+      function tampilkanWaktu() {
+        const aman = Math.max(0, sisaDetik);
+        const menit = String(Math.floor(aman / 60)).padStart(2, "0");
+        const detik = String(aman % 60).padStart(2, "0");
+        document.getElementById("timer").textContent = `${menit}:${detik}`;
+      }
+
+      function namaPeserta() {
+        return document.getElementById("nama").value.trim();
+      }
+
+      function kelasPeserta() {
+        return document.getElementById("kelas").value.trim();
+      }
+
+      function konfirmasiSelesai() {
+        if (
+          confirm(
+            "Apakah Anda yakin ingin mengakhiri ujian dan mengirim jawaban?",
+          )
+        ) {
+          clearInterval(timerId);
+          kirimHasil(namaPeserta(), kelasPeserta());
+        }
+      }
+
+      function kirimHasil(nama, kelas) {
+        if (sudahKirim) return;
+        sudahKirim = true;
+
+        let benar = 0;
+        let salah = 0;
+        let kosong = 0;
+        const detail = [];
+
+        bankSoal.forEach((item, idxSoal) => {
+          const terpilih = document.querySelector(
+            `input[name="soal_${idxSoal}"]:checked`,
+          );
+          if (!terpilih) {
+            kosong += 1;
+            detail.push(`No.${idxSoal + 1}:Kosong`);
+          } else {
+            const jawabanIdx = parseInt(terpilih.value, 10);
+            const huruf = String.fromCharCode(65 + jawabanIdx);
+            if (jawabanIdx === item.kunci) {
+              benar += 1;
+              detail.push(`No.${idxSoal + 1}:${huruf}(B)`);
+            } else {
+              salah += 1;
+              detail.push(`No.${idxSoal + 1}:${huruf}(S)`);
+            }
+          }
+        });
+
+        const totalSkor = benar * 5;
+        const skorMaks = bankSoal.length * 5;
+        const lulusPG = totalSkor >= AMBANG_BATAS_TIU;
+        const statusPG = lulusPG
+          ? "MEMENUHI AMBANG BATAS"
+          : "BELUM MEMENUHI AMBANG BATAS";
+        const rincian = `B:${benar} | S:${salah} | K:${kosong}`;
+
+        document.querySelectorAll('input[type="radio"]').forEach((el) => {
+          el.disabled = true;
+        });
+
+        const btn = document.getElementById("btn-selesai");
+        btn.disabled = true;
+        btn.textContent = "Mengirim nilai...";
+
+        const pesanStatusServer =
+          "Rekap nilai telah dikirim ke sistem pengajar.";
+
+        fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            nama: nama,
+            kelas: kelas,
+            skor: totalSkor,
+            rincian: rincian,
+            detail: detail.join(", "),
+          }),
+        })
+          .then(() => {
+            tampilkanKartuHasil(
+              nama,
+              kelas,
+              benar,
+              salah,
+              kosong,
+              totalSkor,
+              skorMaks,
+              statusPG,
+              lulusPG,
+              pesanStatusServer,
+            );
+          })
+          .catch(() => {
+            tampilkanKartuHasil(
+              nama,
+              kelas,
+              benar,
+              salah,
+              kosong,
+              totalSkor,
+              skorMaks,
+              statusPG,
+              lulusPG,
+              "Koneksi ke server gagal saat mengirim, namun skor lokal tetap ditampilkan.",
+            );
+          });
+      }
+
+      function tampilkanKartuHasil(
+        nama,
+        kelas,
+        benar,
+        salah,
+        kosong,
+        totalSkor,
+        skorMaks,
+        statusPG,
+        lulusPG,
+        pesanStatusServer,
+      ) {
+        document.getElementById("area-ujian").style.display = "none";
+        const box = document.getElementById("hasil");
+        box.style.display = "block";
+        box.innerHTML = `
+      <div class="hasil-box ${lulusPG ? "lulus" : "belum-lulus"}">
+        <h3>Hasil Simulasi TIU - Kecukupan Data</h3>
+        <p><strong>Nama:</strong> ${nama} &mdash; <strong>Kelas/Target:</strong> ${kelas}</p>
+        <p>Benar (+5): <strong>${benar}</strong> | Salah (0): <strong>${salah}</strong> | Kosong (0): <strong>${kosong}</strong></p>
+        <h2 style="margin: 12px 0;">Skor: ${totalSkor} / ${skorMaks}</h2>
+        <p><strong>Status (Ambang Batas ${AMBANG_BATAS_TIU}):</strong> ${statusPG}</p>
+        <p class="status-kirim">${pesanStatusServer}</p>
+      </div>
+    `;
+      }
+
+      renderSoal();
+    </script>
+  </body>
+</html>
